@@ -3,7 +3,6 @@ package com.banking.savings_account_service.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.boot.jaxb.cfg.internal.TransactionTypeMarshalling;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -39,6 +38,7 @@ public class Transaction {
     /**
      * Many Transactions belong to One Account.
      * Fetch strategy: LAZY to avoid N+1 queries.
+     * 
      * @JsonIgnore prevents infinite recursion in JSON serialization.
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -51,7 +51,7 @@ public class Transaction {
         createdAt = LocalDateTime.now();
     }
 
-    public enum TransactionType{
+    public enum TransactionType {
         DEPOSIT,
         WITHDRAWAL,
         TRANSFER_IN,

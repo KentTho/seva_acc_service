@@ -2,7 +2,6 @@ package com.banking.savings_account_service.service;
 
 import com.banking.savings_account_service.dto.AccountCreateRequest;
 import com.banking.savings_account_service.dto.AccountResponse;
-import com.banking.savings_account_service.model.Account;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -15,6 +14,7 @@ public interface AccountService {
 
     /**
      * Create a new savings account from a DTO.
+     * 
      * @param request AccountCreateRequest DTO (NOT the entity)
      * @return Created AccountResponse
      */
@@ -23,6 +23,7 @@ public interface AccountService {
 
     /**
      * Get account by ID.
+     * 
      * @param id Account ID
      * @return AccountResponse
      */
@@ -31,6 +32,7 @@ public interface AccountService {
 
     /**
      * Get all accounts.
+     * 
      * @return List of AccountResponse
      */
     @Transactional(readOnly = true)
@@ -38,8 +40,10 @@ public interface AccountService {
 
     /**
      * Update account details.
-     * Note: Balance should NOT be updated here; use deposit/withdrawal endpoints instead.
-     * @param id Account ID
+     * Note: Balance should NOT be updated here; use deposit/withdrawal endpoints
+     * instead.
+     * 
+     * @param id         Account ID
      * @param holderName New holder name
      * @return Updated AccountResponse
      */
@@ -48,6 +52,7 @@ public interface AccountService {
 
     /**
      * Delete an account.
+     * 
      * @param id Account ID
      */
     @Transactional
