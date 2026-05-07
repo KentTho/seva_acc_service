@@ -57,4 +57,24 @@ public interface AccountService {
      */
     @Transactional
     void deleteAccount(Long id);
+
+    /**
+     * Deposit funds into an account.
+     * 
+     * @param accountId Account ID
+     * @param request Deposit details
+     * @return Updated AccountResponse
+     */
+    @Transactional
+    AccountResponse deposit(Long accountId, com.banking.savings_account_service.dto.DepositRequest request);
+
+    /**
+     * Withdraw funds from an account.
+     * 
+     * @param accountId Account ID
+     * @param request Withdrawal details
+     * @return Updated AccountResponse
+     */
+    @Transactional
+    AccountResponse withdraw(Long accountId, com.banking.savings_account_service.dto.DepositRequest request);
 }

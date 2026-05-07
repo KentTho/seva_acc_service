@@ -104,4 +104,40 @@ public class AccountController {
         accountService.deleteAccount(id);
         return ResponseEntity.noContent().build();
     }
+
+    /**
+     * POST /api/v1/accounts/{id}/deposit
+     * Deposit funds into an account.
+     *
+     * @param id Account ID
+     * @param request Deposit details
+     * @return Updated AccountResponse with HTTP 200
+     */
+    @PostMapping("/{id}/deposit")
+    public ResponseEntity<AccountResponse> deposit(
+            @PathVariable Long id,
+            @Valid @RequestBody com.banking.savings_account_service.dto.DepositRequest request) {
+        log.info("Deposit request for account: {}", id);
+
+        AccountResponse updated = accountService.deposit(id, request);
+        return ResponseEntity.ok(updated);
+    }
+
+    /**
+     * POST /api/v1/accounts/{id}/withdraw
+     * Withdraw funds from an account.
+     *
+     * @param id Account ID
+     * @param request Withdrawal details
+     * @return Updated AccountResponse with HTTP 200
+     */
+    @PostMapping("/{id}/withdraw")
+    public ResponseEntity<AccountResponse> withdraw(
+            @PathVariable Long id,
+            @Valid @RequestBody com.banking.savings_account_service.dto.DepositRequest request) {
+        log.info("Withdrawal request for account: {}", id);
+
+        AccountResponse updated = accountService.withdraw(id, request);
+        return ResponseEntity.ok(updated);
+    }
 }

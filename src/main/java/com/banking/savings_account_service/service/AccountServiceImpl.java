@@ -2,12 +2,16 @@ package com.banking.savings_account_service.service;
 
 import com.banking.savings_account_service.dto.AccountCreateRequest;
 import com.banking.savings_account_service.dto.AccountResponse;
+import com.banking.savings_account_service.dto.DepositRequest;
 import com.banking.savings_account_service.exception.AccountNotFoundException;
 import com.banking.savings_account_service.exception.DuplicateAccountException;
+import com.banking.savings_account_service.exception.InsufficientBalanceException;
 import com.banking.savings_account_service.exception.UserNotFoundException;
 import com.banking.savings_account_service.model.Account;
+import com.banking.savings_account_service.model.Transaction;
 import com.banking.savings_account_service.model.User;
 import com.banking.savings_account_service.repository.AccountRepository;
+import com.banking.savings_account_service.repository.TransactionRepository;
 import com.banking.savings_account_service.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +33,7 @@ public class AccountServiceImpl implements AccountService {
 
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
+    private final TransactionRepository transactionRepository;
 
     /**
      * Create a new account from DTO.
@@ -145,6 +150,66 @@ public class AccountServiceImpl implements AccountService {
 
         accountRepository.delete(account);
         log.info("Account deleted successfully: {}", id);
+    }
+
+    /**
+     * Deposit funds into an account.
+     * @Transactional ensures atomic balance update and transaction record creation.
+     */
+    @Override
+    @Transactional
+    public AccountResponse deposit(Long accountId, DepositRequest request) {
+        log.info("Depositing {} to account: {}", request.getAmount(), accountId);
+        
+        Account account = accountRepository.findById(accountId)
+            .orElseThrow(() -> new AccountNotFoundException("Account not found with id: " + accountId));
+            
+        account.setBalance(account.getBalance().add(request.getAmount()));
+        
+        Transaction transaction = Transaction.builder()
+            .account(account)
+            .type(Transaction.TransactionType.DEPOSIT)
+            .amount(request.getAmount())
+            .description(request.getDescription())
+            .build();
+            
+        transactionRepository.save(transaction);
+        Account updated = accountRepository.save(account);
+        
+        log.info("Deposit successful for account: {}", accountId);
+        return mapToResponse(updated);
+    }
+
+    /**
+     * Withdraw funds from an account.
+     * @Transactional ensures atomic balance update and transaction record creation.
+     */
+    @Override
+    @Transactional
+    public AccountResponse withdraw(Long accountId, DepositRequest request) {
+        log.info("Withdrawing {} from account: {}", request.getAmount(), accountId);
+        
+        Account account = accountRepository.findById(accountId)
+            .orElseThrow(() -> new AccountNotFoundException("Account not found with id: " + accountId));
+            
+        if (account.getBalance().compareTo(request.getAmount()) < 0) {
+            throw new InsufficientBalanceException("Insufficient balance for withdrawal");
+        }
+            
+        account.setBalance(account.getBalance().subtract(request.getAmount()));
+        
+        Transaction transaction = Transaction.builder()
+            .account(account)
+            .type(Transaction.TransactionType.WITHDRAWAL)
+            .amount(request.getAmount())
+            .description(request.getDescription())
+            .build();
+            
+        transactionRepository.save(transaction);
+        Account updated = accountRepository.save(account);
+        
+        log.info("Withdrawal successful for account: {}", accountId);
+        return mapToResponse(updated);
     }
 
     /**
