@@ -1,5 +1,7 @@
 package com.banking.savings_account_service.exception;
 
+import com.banking.savings_account_service.dto.ErrorResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -8,7 +10,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Global Exception Handler for REST API.
@@ -18,123 +21,68 @@ import java.util.*;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /**
-     * Handle AccountNotFoundException - 404 Not Found
-     */
     @ExceptionHandler(AccountNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleAccountNotFound(AccountNotFoundException ex) {
-        return buildErrorResponse(
-            HttpStatus.NOT_FOUND,
-            "Account Not Found",
-            ex.getMessage()
-        );
+    public ResponseEntity<ErrorResponse> handleAccountNotFound(AccountNotFoundException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, "Account Not Found", ex.getMessage(), request.getRequestURI(), null);
     }
 
-    /**
-     * Handle UserNotFoundException - 404 Not Found
-     */
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleUserNotFound(UserNotFoundException ex) {
-        return buildErrorResponse(
-            HttpStatus.NOT_FOUND,
-            "User Not Found",
-            ex.getMessage()
-        );
+    public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, "User Not Found", ex.getMessage(), request.getRequestURI(), null);
     }
 
-    /**
-     * Handle DuplicateAccountException - 409 Conflict
-     */
     @ExceptionHandler(DuplicateAccountException.class)
-    public ResponseEntity<Map<String, Object>> handleDuplicateAccount(DuplicateAccountException ex) {
-        return buildErrorResponse(
-            HttpStatus.CONFLICT,
-            "Duplicate Account",
-            ex.getMessage()
-        );
+    public ResponseEntity<ErrorResponse> handleDuplicateAccount(DuplicateAccountException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.CONFLICT, "Duplicate Account", ex.getMessage(), request.getRequestURI(), null);
     }
 
-    /**
-     * Handle DuplicateUserException - 409 Conflict
-     */
     @ExceptionHandler(DuplicateUserException.class)
-    public ResponseEntity<Map<String, Object>> handleDuplicateUser(DuplicateUserException ex) {
-        return buildErrorResponse(
-            HttpStatus.CONFLICT,
-            "Duplicate User",
-            ex.getMessage()
-        );
+    public ResponseEntity<ErrorResponse> handleDuplicateUser(DuplicateUserException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.CONFLICT, "Duplicate User", ex.getMessage(), request.getRequestURI(), null);
     }
 
-    /**
-     * Handle Data Integrity Violations - 409 Conflict
-     * Triggered when database unique constraints are violated.
-     */
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
-        return buildErrorResponse(
-            HttpStatus.CONFLICT,
-            "Data Integrity Violation",
-            "An account with this information already exists. Please check account number, email, or other unique fields."
-        );
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.CONFLICT, "Data Integrity Violation", "An account with this information already exists. Please check account number, email, or other unique fields.", request.getRequestURI(), null);
     }
 
-    /**
-     * Handle InsufficientBalanceException - 400 Bad Request
-     */
     @ExceptionHandler(InsufficientBalanceException.class)
-    public ResponseEntity<Map<String, Object>> handleInsufficientBalance(InsufficientBalanceException ex) {
-        return buildErrorResponse(
-            HttpStatus.BAD_REQUEST,
-            "Bad Request",
-            ex.getMessage()
-        );
+    public ResponseEntity<ErrorResponse> handleInsufficientBalance(InsufficientBalanceException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Insufficient Balance", ex.getMessage(), request.getRequestURI(), null);
     }
 
-    /**
-     * Handle Bean Validation errors - 400 Bad Request
-     * Triggered when @Valid validation fails on DTO fields.
-     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Invalid Argument", ex.getMessage(), request.getRequestURI(), null);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidationException(MethodArgumentNotValidException ex) {
-        Map<String, Object> errors = new LinkedHashMap<>();
+    public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex, HttpServletRequest request) {
+        Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(error ->
             errors.put(error.getField(), error.getDefaultMessage())
         );
 
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("status", HttpStatus.BAD_REQUEST.value());
-        body.put("error", "Validation Failed");
-        body.put("message", "Input validation failed");
-        body.put("errors", errors);
-
-        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Validation Failed", "Input validation failed", request.getRequestURI(), errors);
     }
 
-    /**
-     * Handle all other unexpected exceptions - 500 Internal Server Error
-     */
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleGenericException(Exception ex) {
-        return buildErrorResponse(
-            HttpStatus.INTERNAL_SERVER_ERROR,
-            "Internal Server Error",
-            "An unexpected error occurred. Please contact support."
-        );
+    public ResponseEntity<ErrorResponse> handleGenericException(Exception ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error", "An unexpected error occurred. Please contact support.", request.getRequestURI(), null);
     }
 
-    /**
-     * Helper method to build consistent error response format
-     */
-    private ResponseEntity<Map<String, Object>> buildErrorResponse(
-        HttpStatus status, String error, String message) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("status", status.value());
-        body.put("error", error);
-        body.put("message", message);
+    private ResponseEntity<ErrorResponse> buildErrorResponse(
+        HttpStatus status, String error, String message, String path, Map<String, String> errors) {
+        
+        ErrorResponse response = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(status.value())
+                .error(error)
+                .message(message)
+                .path(path)
+                .errors(errors)
+                .build();
 
-        return new ResponseEntity<>(body, status);
+        return new ResponseEntity<>(response, status);
     }
 }

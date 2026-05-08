@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /**
  * REST Controller for Account operations.
  * Base URL: /api/v1/accounts
@@ -21,6 +23,7 @@ import java.util.List;
 @RequestMapping("/api/v1/accounts")
 @RequiredArgsConstructor
 @Slf4j
+@Tag(name = "Accounts", description = "Account management APIs including deposit and withdrawal")
 public class AccountController {
 
     private final AccountService accountService;

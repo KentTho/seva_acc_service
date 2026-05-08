@@ -77,6 +77,16 @@ public class AccountServiceImpl implements AccountService {
             Account saved = accountRepository.save(account);
             log.info("Account created successfully: {}", saved.getAccountNumber());
 
+            if (saved.getBalance().compareTo(BigDecimal.ZERO) > 0) {
+                Transaction transaction = Transaction.builder()
+                    .account(saved)
+                    .type(Transaction.TransactionType.DEPOSIT)
+                    .amount(saved.getBalance())
+                    .description("Initial deposit")
+                    .build();
+                transactionRepository.save(transaction);
+            }
+
             return mapToResponse(saved);
 
         } catch (Exception e) {
