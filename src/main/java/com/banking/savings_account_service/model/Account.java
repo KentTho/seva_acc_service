@@ -3,7 +3,7 @@ package com.banking.savings_account_service.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.data.annotation.LastModifiedBy;
+
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -16,7 +16,7 @@ import java.util.List;
  */
 @Entity
 @Table(name = "accounts", uniqueConstraints = {
-    @UniqueConstraint(columnNames = "account_number", name = "uk_account_number")
+        @UniqueConstraint(columnNames = "account_number", name = "uk_account_number")
 })
 @Data
 @NoArgsConstructor
@@ -42,6 +42,9 @@ public class Account {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    @Version
+    private Long version;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
@@ -51,6 +54,7 @@ public class Account {
     /**
      * Many Accounts belong to One User.
      * Fetch strategy: LAZY to avoid N+1 queries.
+     * 
      * @JsonIgnore prevents infinite recursion in JSON serialization.
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -62,7 +66,7 @@ public class Account {
     @JsonIgnore
     private List<Transaction> transactions = new ArrayList<>();
 
-    @LastModifiedBy
+    @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }

@@ -1,0 +1,4 @@
+# Test-scope base config.
+# Unit tests (AccountServiceTest, TransferServiceTest) use pure Mockito - no Spring context needed.
+# BankingFlowIntegrationTest uses @DynamicPropertySource + Testcontainers PostgreSQL - no profile override needed.
+# Do NOT force a profile here; let each test class control its own context.

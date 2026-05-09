@@ -22,9 +22,12 @@ This project is a Spring Boot backend prototype for core banking features. It fo
 
 ## Tech Stack
 - Java 17
-- Spring Boot 3
+- Spring Boot 3 (4.0.6 as specified in pom, but treats as 3.x)
 - Spring Data JPA
-- H2 Database
+- PostgreSQL (Production) & H2 (Dev Profile)
+- Flyway Database Migrations
+- Docker & Docker Compose
+- Testcontainers (for Integration Tests)
 - Lombok
 - JUnit 5
 - Mockito
@@ -51,11 +54,15 @@ Client/Postman → Controller → Service → Repository → Database
 - Sender and receiver accounts must be different.
 - Every successful money movement creates transaction records.
 - Transfer is atomic with `@Transactional`.
+- Optimistic Locking with `@Version` prevents lost updates during concurrent transactions (throws 409 Conflict).
 
 ## How To Run
+- Local Development (H2): `.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev`
+- Production Environment (PostgreSQL + Flyway): 
+  - Ensure `.env` is configured.
+  - Run `docker-compose up -d`.
 - Compile the project: `.\mvnw.cmd clean compile`
-- Run tests: `.\mvnw.cmd test`
-- Start the application: `.\mvnw.cmd spring-boot:run`
+- Run tests (includes Testcontainers PostgreSQL): `.\mvnw.cmd test`
 - Access Swagger UI: `http://localhost:8080/swagger-ui/index.html` (port may vary based on configuration)
 
 ## Example API Requests
@@ -117,9 +124,9 @@ GET /api/v1/accounts/1/transactions
 ## AI-Assisted Development Note
 This project used AI tools for discovery, review, scoped code generation, test planning, and documentation. Each change was verified with Maven build and tests.
 
-## Planned Improvements
-- JWT authentication is planned for the next iteration.
-- Docker Compose.
-- GitHub Actions CI.
-- Kafka-based Transaction Alert Service.
-- Concurrency locking with optimistic or pessimistic locking.
+## Limitations & Planned Improvements
+- **No JWT / Security**: The API currently lacks production-ready security or authentication mechanisms.
+- **No Kafka**: An asynchronous transaction alert service is not yet implemented.
+- **No Frontend**: This is a backend API only.
+- **No Retry Mechanism**: Optimistic lock conflicts return a 409 status but do not automatically retry the transaction.
+- **CI/CD**: GitHub Actions CI pipeline is planned for the next iteration.

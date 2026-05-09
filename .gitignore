@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Environment and Debug ###
+.env
+classes.txt
+cp.txt
+mvn_debug.log
+recovery-current-changes.patch
+recovery-status.txt
